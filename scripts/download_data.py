@@ -44,14 +44,14 @@ def find_zip() -> Path:
     if not zips:
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         sys.exit(
-            "Nie znaleziono pliku ZIP z danymi.\n"
-            f"1. Pobierz go ze strony: {KAGGLE_PAGE}\n"
-            "   (przycisk 'Download', potrzebne darmowe konto Kaggle)\n"
-            f"2. Wrzuć plik .zip do folderu: {RAW_DIR}\n"
-            "3. Uruchom ten skrypt ponownie."
+            "No data ZIP file found.\n"
+            f"1. Download it from: {KAGGLE_PAGE}\n"
+            "   ('Download' button, a free Kaggle account is required)\n"
+            f"2. Put the .zip file in: {RAW_DIR}\n"
+            "3. Run this script again."
         )
     if len(zips) > 1:
-        print(f"Znaleziono kilka plików ZIP, używam: {zips[0].name}")
+        print(f"Found several ZIP files, using: {zips[0].name}")
     return zips[0]
 
 
@@ -60,7 +60,7 @@ def extract(zip_path: Path, target: Path) -> None:
     tmp_dir = RAW_DIR / "_tmp_extract"
     if tmp_dir.exists():
         shutil.rmtree(tmp_dir)
-    print(f"Rozpakowywanie: {zip_path.name}")
+    print(f"Extracting: {zip_path.name}")
     with zipfile.ZipFile(zip_path) as archive:
         archive.extractall(tmp_dir)
 
@@ -69,7 +69,7 @@ def extract(zip_path: Path, target: Path) -> None:
         found = next((p for p in tmp_dir.rglob(split) if p.is_dir()), None)
         if found is None:
             shutil.rmtree(tmp_dir)
-            sys.exit(f"Błąd: w archiwum nie ma folderu '{split}'. Czy to właściwy plik?")
+            sys.exit(f"Error: no '{split}' folder in the archive. Is this the right file?")
         shutil.move(str(found), str(target / split))
 
     labels = next(tmp_dir.rglob("labeled_anomalies.csv"), None)
@@ -81,7 +81,7 @@ def extract(zip_path: Path, target: Path) -> None:
 
 def download_labels(destination: Path) -> None:
     """Fetch the anomaly labels from the telemanom repository."""
-    print(f"Pobieranie etykiet: {LABELS_URL}")
+    print(f"Downloading labels: {LABELS_URL}")
     response = requests.get(LABELS_URL, timeout=60)
     response.raise_for_status()
     destination.write_bytes(response.content)
@@ -89,7 +89,7 @@ def download_labels(destination: Path) -> None:
 
 def main() -> None:
     if (TARGET_DIR / "train").exists() and (TARGET_DIR / "test").exists():
-        print(f"Dane już są w {TARGET_DIR} - nic nie robię.")
+        print(f"Data already in {TARGET_DIR} - nothing to do.")
         return
 
     zip_path = find_zip()
@@ -101,8 +101,8 @@ def main() -> None:
 
     n_train = len(list((TARGET_DIR / "train").glob("*.npy")))
     n_test = len(list((TARGET_DIR / "test").glob("*.npy")))
-    print(f"Gotowe: {n_train} kanałów treningowych, {n_test} testowych.")
-    print(f"Lokalizacja: {TARGET_DIR}")
+    print(f"Done: {n_train} training channels, {n_test} test channels.")
+    print(f"Location: {TARGET_DIR}")
 
 
 if __name__ == "__main__":
